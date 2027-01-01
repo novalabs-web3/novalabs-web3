@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Peer — Buy &amp; Sell USDC Directly</title>
+<title>NovaP2P — Buy &amp; Sell USDC Directly</title>
 <style>
 :root{
   --bg:#090b0d;--bg2:#0e1114;--card:#14181c;--card2:#191e24;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
@@ -30,7 +30,8 @@ button,input,select{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.04em}
-.bmark{width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:900;font-size:17px;letter-spacing:-.06em}
+.bmark{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center}
+.brand-name span{color:var(--accent)}
 .nav{display:flex;gap:6px;font-size:13.5px;color:var(--dim);font-weight:600;flex-wrap:wrap}
 .nav a{padding:7px 12px;border-radius:9px;cursor:pointer;transition:.2s}
 .nav a:hover{color:var(--ink);background:var(--card2)}
@@ -181,7 +182,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-si
 <div class="glow-bg"></div>
 <header>
   <div class="wrap hrow">
-    <a class="brand" href="#home"><span class="bmark">P</span><span>peer</span></a>
+    <a class="brand" href="#home"><span class="bmark"><svg viewBox="0 0 32 32" width="32" height="32" fill="none"><path d="M16 3 28 10v12L16 29 4 22V10L16 3Z" stroke="url(#ng)" stroke-width="2"/><path d="M16 9 22 12.5v7L16 23l-6-3.5v-7L16 9Z" fill="url(#ng)" opacity=".9"/><defs><linearGradient id="ng" x1="4" y1="3" x2="28" y2="29"><stop stop-color="#b8f24a"/><stop offset="1" stop-color="#57e0c0"/></linearGradient></defs></svg></span><span class="brand-name">Nova<span>P2P</span></span></a>
     <nav class="nav" id="nav">
       <a data-v="home">Home</a><a data-v="buy">Buy</a><a data-v="sell">Sell</a>
       <a data-v="orders">Orders</a><a data-v="earn">Earn</a><a data-v="how">How it works</a><a data-v="faq">FAQ</a>
@@ -211,15 +212,15 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-si
       <div class="eyebrow"><span class="live-dot"></span> P2P CRYPTO MARKETPLACE · LIVE</div>
       <h1>BUY &amp; SELL <span class="accent">CRYPTO</span></h1>
       <p class="sub">Buy and sell USDC directly with other people, using the payment apps you already have. Payments are verified privately — no middleman, no identity check.</p>
-      <div class="hero-cta"><a href="#buy" class="btn btn-primary">Start Buying →</a><a href="#how" class="btn">How Peer Works</a></div>
+      <div class="hero-cta"><a href="#buy" class="btn btn-primary">Start Buying →</a><a href="#how" class="btn">How NovaP2P Works</a></div>
     </div>
     <section class="blk"><div class="kicker">BUY &amp; SELL CRYPTO USING EVERYDAY PLATFORMS</div><h2 class="sec">Your apps. Your tokens.</h2>
       <div class="wall" id="apps-wall"></div>
     </section>
-    <section class="blk" style="padding-top:0"><div class="kicker">HOW PEER WORKS</div><h2 class="sec">Verify payment, not identity.</h2>
+    <section class="blk" style="padding-top:0"><div class="kicker">HOW NOVAP2P WORKS</div><h2 class="sec">Verify payment, not identity.</h2>
       <p class="lead">A direct peer-to-peer marketplace. Your payment is verified privately, revealing only what is needed to settle the trade.</p>
       <div class="feats" id="feats"></div>
-      <div class="banner"><h3>VERIFY PAYMENT, NOT IDENTITY</h3><p>Peer never holds, controls, or transmits user funds. Crypto sits in an onchain smart contract until the payment is verified, and fiat moves directly between buyer and seller.</p></div>
+      <div class="banner"><h3>VERIFY PAYMENT, NOT IDENTITY</h3><p>NovaP2P never holds, controls, or transmits user funds. Crypto sits in an onchain smart contract until the payment is verified, and fiat moves directly between buyer and seller.</p></div>
     </section>
   </section>
 
@@ -305,7 +306,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-si
 
   <!-- HOW -->
   <section id="v-how" class="view hidden">
-    <div class="page-head"><div><h2>How a trade works</h2><p>Every trade has a seller who holds USDC and a buyer who holds money in a payment app. Peer connects them.</p></div></div>
+    <div class="page-head"><div><h2>How a trade works</h2><p>Every trade has a seller who holds USDC and a buyer who holds money in a payment app. NovaP2P connects them.</p></div></div>
     <div class="steps2">
       <div class="scol"><h3><span class="dot"></span> The buyer side</h3><ol>
         <li>Sign in with a wallet, or with email, Google, or X.</li>
@@ -323,27 +324,26 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-si
         <li>Withdraw available USDC at any time, or add more where the listing allows it.</li>
       </ol></div>
     </div>
-    <section class="blk"><div class="kicker">HOW PEER DIFFERS FROM A CENTRALIZED EXCHANGE</div><h2 class="sec">Not an exchange.</h2>
+    <section class="blk"><div class="kicker">HOW NOVAP2P DIFFERS FROM A CENTRALIZED EXCHANGE</div><h2 class="sec">Not an exchange.</h2>
       <div class="cmp">
-        <div class="cmp-row cmp-head"><div class="k"></div><div class="p">Peer</div><div class="c">Centralized exchange</div></div>
+        <div class="cmp-row cmp-head"><div class="k"></div><div class="p">NovaP2P</div><div class="c">Centralized exchange</div></div>
         <div class="cmp-row"><div class="k">Custody</div><div class="p">Seller's USDC sits in an escrow contract on Base until settlement</div><div class="c">You fund an account the exchange controls</div></div>
         <div class="cmp-row"><div class="k">Payment route</div><div class="p">You pay another person directly on a payment app</div><div class="c">Deposit and withdraw within the exchange</div></div>
         <div class="cmp-row"><div class="k">Pricing</div><div class="p">Sellers set their own rates, competing quotes shown side by side</div><div class="c">Exchange sets the price</div></div>
         <div class="cmp-row"><div class="k">Verification</div><div class="p">Checks amount, currency, recipient and time — not your identity</div><div class="c">Account-level KYC</div></div>
         <div class="cmp-row"><div class="k">Role</div><div class="p">Marketplace and payment protocol, not a custodian</div><div class="c">Exchange, broker and custodian</div></div>
       </div>
-      <div class="banner" style="margin-top:24px"><h3>Peer was previously ZKP2P</h3><p>ZKP2P rebranded to Peer. ZKP2P is still the name of the open protocol underneath, and anyone can build on it or integrate it. Built on Base by P2P Labs Inc.</p></div>
     </section>
   </section>
 
   <!-- FAQ -->
   <section id="v-faq" class="view hidden">
-    <div class="page-head"><div><h2>FAQ</h2><p>Common questions about trading on Peer.</p></div></div>
+    <div class="page-head"><div><h2>FAQ</h2><p>Common questions about trading on NovaP2P.</p></div></div>
     <div class="faq" id="faq-list"></div>
   </section>
 </div>
 
-<footer><div class="wrap frow"><span>peer · Verify payment, not identity</span><span>Buy &amp; Sell USDC · Powered by onchain escrow on Base</span></div></footer>
+<footer><div class="wrap frow"><span>NovaP2P · Verify payment, not identity</span><span>Buy &amp; Sell USDC · Powered by onchain escrow on Base</span></div></footer>
 
 <div class="mask hidden" id="mask"><div class="modal" id="modal"></div></div>
 <div class="toast hidden" id="toast"></div>
@@ -374,14 +374,13 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-si
     {amt:'3,200 USDC',rate:'1.008',apps:'Wise · Revolut',limit:'$100 – $5,000',status:'Active'}
   ];
   var FAQ=[
-    ['What is Peer?','Peer is a peer-to-peer marketplace and payment protocol. You buy crypto directly from other people and pay them with apps like Venmo, PayPal, Revolut, and Cash App, or sell your crypto and receive fiat straight into your own account. There is no middleman on either side of the trade.'],
+    ['What is NovaP2P?','NovaP2P is a peer-to-peer marketplace and payment protocol. You buy crypto directly from other people and pay them with apps like Venmo, PayPal, Revolut, and Cash App, or sell your crypto and receive fiat straight into your own account. There is no middleman on either side of the trade.'],
     ['How does buying crypto work?','Pick an offer, then pay the seller directly on the payment app you chose. Starting the order locks the seller\'s USDC in an onchain smart contract, so it cannot move while you pay. Verifying your payment lets the order settle, and your order shows the payout status.'],
     ['How does selling crypto work?','Deposit USDC into an onchain smart contract, choose the payment apps and currencies you accept, and set your rate. When a buyer takes your offer, they send fiat straight to your account. Once their payment is verified, the USDC is released to the buyer and you keep the fiat plus the spread you set.'],
     ['Which payment apps can I use?','Venmo, Cash App, Zelle, Chime, X Money, PayPal, Revolut, Wise, Monzo, Alipay, and Amazon Pay UPI. Availability differs by surface, so trust the options shown in the app for the flow you are using. Together they cover 30+ currencies.'],
     ['Is my payment data private?','Yes. Your payment is verified privately: your credentials and account history never leave your device unencrypted, and nothing sensitive is published onchain. Only the amount, recipient, and timestamp are shared.'],
-    ['Who holds my funds during a trade?','No company does. Crypto sits in an onchain smart contract until the payment is verified, and fiat moves directly between buyer and seller on the payment app they chose. Peer never holds, controls, or transmits user funds.'],
-    ['What are the fees?','The quote shows the exact fee before you confirm an order.'],
-    ['What is Peer vs ZKP2P?','ZKP2P rebranded to Peer. ZKP2P is still the name of the open protocol underneath, and anyone can build on it or integrate it.']
+    ['Who holds my funds during a trade?','No company does. Crypto sits in an onchain smart contract until the payment is verified, and fiat moves directly between buyer and seller on the payment app they chose. NovaP2P never holds, controls, or transmits user funds.'],
+    ['What are the fees?','The quote shows the exact fee before you confirm an order.']
   ];
   var side='buy',filter='all',orderFilter='all',sellApps=['Venmo','PayPal'];
 
@@ -536,12 +535,12 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-si
   window.addEventListener('hashchange',route);
 
   /* theme */
-  var cur=localStorage.getItem('peer-theme')||'dark';
+  var cur=localStorage.getItem('novap2p-theme')||'dark';
   function apply(t){var real=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;
     document.documentElement.setAttribute('data-theme',real);
     Array.prototype.forEach.call(document.querySelectorAll('.ts button'),function(b){b.classList.toggle('on',b.dataset.t===t)})}
   apply(cur);
-  Array.prototype.forEach.call(document.querySelectorAll('.ts button'),function(b){b.onclick=function(){cur=b.dataset.t;localStorage.setItem('peer-theme',cur);apply(cur)}});
+  Array.prototype.forEach.call(document.querySelectorAll('.ts button'),function(b){b.onclick=function(){cur=b.dataset.t;localStorage.setItem('novap2p-theme',cur);apply(cur)}});
 
   /* events */
   Array.prototype.forEach.call(document.querySelectorAll('.tabs [data-side]'),function(b){b.onclick=function(){side=b.dataset.side;Array.prototype.forEach.call(document.querySelectorAll('.tabs [data-side]'),function(x){x.classList.toggle('on',x===b)});renderOffers()}});
