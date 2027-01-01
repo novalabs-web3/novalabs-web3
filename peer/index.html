@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Peer — Buy &amp; Sell USDC Directly</title>
+<style>
+:root{
+  --bg:#090b0d;--bg2:#0e1114;--card:#14181c;--card2:#191e24;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
+  --ink:#f4f6f7;--dim:#98a2ad;--mute:#616c78;--accent:#b8f24a;--accent-ink:#0c1304;--cyan:#57e0c0;
+  --up:#7fe07a;--down:#f47b7b;--shadow:0 22px 60px rgba(0,0,0,.5);--glow:rgba(184,242,74,.14);
+}
+:root[data-theme="light"]{
+  --bg:#f7f8f6;--bg2:#eef1ea;--card:#fff;--card2:#f2f5ee;--line:rgba(16,28,10,.10);--line2:rgba(16,28,10,.18);
+  --ink:#10160c;--dim:#4b5847;--mute:#7d8a78;--accent:#2f9e2e;--accent-ink:#fff;--cyan:#0d9488;
+  --up:#1f9d3a;--down:#dc2626;--shadow:0 18px 46px rgba(20,40,10,.09);--glow:rgba(47,158,46,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+ background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;
+ min-height:100vh;overflow-x:hidden;transition:background .35s,color .35s}
+.wrap{width:min(1180px,calc(100% - 40px));margin:0 auto}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--mute)}.accent{color:var(--accent)}.hidden{display:none!important}
+.glow-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(620px 380px at 78% -8%,var(--glow),transparent 70%),radial-gradient(520px 320px at 8% 18%,rgba(87,224,192,.07),transparent 70%)}
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.04em}
+.bmark{width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:900;font-size:17px;letter-spacing:-.06em}
+.nav{display:flex;gap:6px;font-size:13.5px;color:var(--dim);font-weight:600;flex-wrap:wrap}
+.nav a{padding:7px 12px;border-radius:9px;cursor:pointer;transition:.2s}
+.nav a:hover{color:var(--ink);background:var(--card2)}
+.nav a.on{color:var(--ink);background:var(--card2);box-shadow:inset 0 0 0 1px var(--line)}
+.hact{display:flex;align-items:center;gap:10px}
+.ts{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.ts button{width:28px;height:26px;border:0;background:transparent;border-radius:7px;color:var(--mute);cursor:pointer;display:grid;place-items:center}
+.ts button.on{background:var(--card2);color:var(--ink)}
+.btn{border:1px solid var(--line2);background:var(--card2);color:var(--ink);border-radius:10px;padding:9px 16px;font-size:13.5px;font-weight:700;cursor:pointer;transition:.2s}
+.btn:hover{border-color:var(--accent)}.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn-primary:hover{filter:brightness(1.06)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px rgba(127,224,122,.16);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(127,224,122,.04)}}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--dim);border:1px solid var(--line);background:var(--card);padding:5px 11px;border-radius:999px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em}
+.stat span{font-size:11.5px;color:var(--mute);font-weight:600;letter-spacing:.02em}
+.stat .delta{color:var(--up);font-size:11px;margin-left:6px}
+
+/* hero (home) */
+.hero{padding:56px 0 20px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:18px}
+h1{font-size:clamp(40px,6.4vw,76px);line-height:1.02;letter-spacing:-.055em;font-weight:850}
+h1 span{display:block}.sub{color:var(--dim);font-size:clamp(15px,1.7vw,18px);max-width:620px;margin:20px auto 0}
+.hero-cta{display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.hero-cta .btn{padding:13px 24px;font-size:15px}
+
+/* market grid */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:26px 0 16px;flex-wrap:wrap}
+.page-head h2{font-size:30px;font-weight:850;letter-spacing:-.035em}
+.page-head p{color:var(--dim);font-size:13.5px;margin-top:4px}
+.market{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ptitle{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.tabs{display:flex;gap:4px;background:var(--card2);padding:4px;border-radius:11px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;color:var(--dim);padding:7px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.filters{display:flex;gap:6px;padding:12px 20px;border-bottom:1px solid var(--line);overflow-x:auto}
+.fchip{border:1px solid var(--line);background:transparent;color:var(--dim);padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.fchip.on{border-color:var(--accent);color:var(--accent);background:var(--glow)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:12px 16px;border-bottom:1px solid var(--line)}
+td{padding:13px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--card2)}
+.seller{display:flex;align-items:center;gap:9px;font-weight:700}
+.avatar{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#0b0f08}
+.app{display:inline-flex;align-items:center;gap:7px;font-weight:700}
+.aico{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;flex:none}
+.rate{font-weight:800;color:var(--accent)}.trades{color:var(--dim)}
+.mini-btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:7px 13px;font-size:12px;font-weight:800;cursor:pointer}
+.mini-btn:hover{filter:brightness(1.06)}
+.act-list{padding:4px 0;max-height:420px;overflow:hidden}
+.act{display:flex;gap:10px;align-items:flex-start;padding:11px 18px;border-bottom:1px solid var(--line);font-size:12.5px}
+.act:last-child{border-bottom:0}
+.act .ic{width:26px;height:26px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--glow);color:var(--accent)}
+.act .tx b{font-weight:800}.act .tx .t{color:var(--mute);font-size:11px}
+.act-enter{animation:slide .45s ease}@keyframes slide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.quote{padding:20px}.qrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:var(--dim)}
+.qrow b{color:var(--ink)}
+.qin{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:10px 12px;margin:8px 0 14px}
+.qin input{border:0;background:transparent;outline:none;width:100%;font-size:19px;font-weight:800}
+.qin span{font-size:12px;font-weight:800;color:var(--dim)}
+.qout{background:var(--glow);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;padding:13px;margin-bottom:14px}
+.qout .lab{font-size:11px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.qout .val{font-size:24px;font-weight:850;letter-spacing:-.03em;margin-top:4px}
+.qnote{font-size:11.5px;color:var(--mute);line-height:1.5;margin-top:12px}
+
+/* forms */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;font-weight:700;color:var(--dim)}
+.field input,.field select{background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;outline:none;font-size:14px;font-weight:600}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.hint{font-size:11.5px;color:var(--mute)}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap}
+.tag{border:1px solid var(--line);background:var(--card2);color:var(--dim);padding:6px 12px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
+.tag.on{border-color:var(--accent);color:var(--accent);background:var(--glow)}
+
+/* sections */
+section.blk{padding:58px 0}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;text-align:center}
+h2.sec{font-size:clamp(28px,4vw,44px);letter-spacing:-.045em;font-weight:850;text-align:center;margin-top:12px}
+.lead{text-align:center;color:var(--dim);max-width:560px;margin:14px auto 0;font-size:15px}
+.wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:30px}
+.wcell{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px;display:flex;align-items:center;gap:11px;font-weight:700;font-size:14px}
+.wcell small{color:var(--mute);font-weight:600;font-size:11px;display:block}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.feat .fn{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.08em}
+.feat h3{font-size:18px;font-weight:800;letter-spacing:-.02em;margin:10px 0 8px}.feat p{color:var(--dim);font-size:13.5px}
+.banner{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:40px 28px;text-align:center}
+.banner h3{font-size:clamp(24px,3.6vw,38px);letter-spacing:-.04em;font-weight:850}
+.banner p{color:var(--dim);max-width:560px;margin:14px auto 0;font-size:15px}
+.steps2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+.scol{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.scol h3{font-size:17px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+.scol h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.scol ol{list-style:none;counter-reset:s}
+.scol li{counter-increment:s;position:relative;padding:9px 0 9px 34px;font-size:13.5px;color:var(--dim);border-bottom:1px solid var(--line)}
+.scol li:last-child{border-bottom:0}
+.scol li::before{content:counter(s);position:absolute;left:0;top:9px;width:22px;height:22px;border-radius:50%;background:var(--glow);color:var(--accent);font-size:11px;font-weight:800;display:grid;place-items:center}
+.scol li b{color:var(--ink)}
+.cmp{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cmp-row{display:grid;grid-template-columns:150px 1fr 1fr;border-bottom:1px solid var(--line);font-size:13px}
+.cmp-row:last-child{border-bottom:0}.cmp-row>div{padding:13px 18px}
+.cmp-row .k{font-weight:800;color:var(--dim)}.cmp-row .p{color:var(--ink)}.cmp-row .c{color:var(--mute)}
+.cmp-head{background:var(--card2);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+.faq{max-width:760px;margin:30px auto 0}
+.q{background:var(--card);border:1px solid var(--line);border-radius:13px;margin-bottom:9px;overflow:hidden}
+.q summary{padding:16px 20px;font-weight:700;font-size:14.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.q summary::-webkit-details-marker{display:none}.q summary::after{content:"+";color:var(--accent);font-size:18px;font-weight:800}
+.q[open] summary::after{content:"−"}.q p{padding:0 20px 16px;color:var(--dim);font-size:13.5px}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-size:12.5px;margin-top:40px}
+.frow{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* modal wizard */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(6px);z-index:100;display:grid;place-items:center;padding:20px;overflow:auto}
+.modal{background:var(--card);border:1px solid var(--line2);border-radius:20px;width:min(480px,100%);padding:24px;box-shadow:var(--shadow);margin:auto}
+.modal h3{font-size:20px;font-weight:850;letter-spacing:-.02em;margin-bottom:5px}
+.modal .msub{color:var(--dim);font-size:13px;margin-bottom:18px}
+.wiz-bar{display:flex;gap:5px;margin-bottom:18px}
+.wiz-bar i{height:4px;flex:1;border-radius:4px;background:var(--line2)}
+.wiz-bar i.on{background:var(--accent)}
+.kv{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.kv div{display:flex;justify-content:space-between;font-size:13px;padding:5px 0}
+.kv div span{color:var(--dim)}.kv div b{font-weight:800}.kv div b.hi{color:var(--accent)}
+.paybox{border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);background:var(--glow);border-radius:12px;padding:16px;margin-bottom:14px;font-size:13px}
+.paybox .big{font-size:22px;font-weight:850;letter-spacing:-.02em;margin:8px 0}
+.steps{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.step{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;font-size:13px;font-weight:600;color:var(--mute);transition:.25s}
+.step .sn{width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+.step.done{color:var(--ink);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:var(--glow)}
+.step.done .sn{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.step.active{color:var(--ink);border-color:var(--accent)}
+.mfoot{display:flex;gap:10px;justify-content:flex-end}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line2);
+ color:var(--ink);padding:11px 18px;border-radius:11px;font-size:13px;font-weight:700;z-index:200;box-shadow:var(--shadow);animation:slide .3s ease}
+@media(max-width:900px){.market{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.feats,.steps2{grid-template-columns:1fr}.nav{display:none}}
+@media(max-width:560px){th:nth-child(4),td:nth-child(4),th:nth-child(5),td:nth-child(5){display:none}.form-grid{grid-template-columns:1fr}.cmp-row{grid-template-columns:100px 1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="glow-bg"></div>
+<header>
+  <div class="wrap hrow">
+    <a class="brand" href="#home"><span class="bmark">P</span><span>peer</span></a>
+    <nav class="nav" id="nav">
+      <a data-v="home">Home</a><a data-v="buy">Buy</a><a data-v="sell">Sell</a>
+      <a data-v="orders">Orders</a><a data-v="earn">Earn</a><a data-v="how">How it works</a><a data-v="faq">FAQ</a>
+    </nav>
+    <div class="hact">
+      <div class="ts" role="group" aria-label="Theme">
+        <button data-t="light" title="Light"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l1.4 1.4"/></svg></button>
+        <button data-t="dark" class="on" title="Dark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+        <button data-t="system" title="System"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+      </div>
+      <button class="btn" id="connect">Connect Wallet</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats" id="stats">
+    <div class="stat"><b class="num">$1,842,610</b><span>24H VOLUME <span class="delta">+12.4%</span></span></div>
+    <div class="stat"><b class="num" id="s-offers">312</b><span>ACTIVE OFFERS</span></div>
+    <div class="stat"><b class="num" id="s-trades">24,680</b><span>TRADES SETTLED</span></div>
+    <div class="stat"><b class="num">2m 14s</b><span>AVG. SETTLEMENT</span></div>
+  </div>
+
+  <!-- HOME -->
+  <section id="v-home" class="view">
+    <div class="hero">
+      <div class="eyebrow"><span class="live-dot"></span> P2P CRYPTO MARKETPLACE · LIVE</div>
+      <h1>BUY &amp; SELL <span class="accent">CRYPTO</span></h1>
+      <p class="sub">Buy and sell USDC directly with other people, using the payment apps you already have. Payments are verified privately — no middleman, no identity check.</p>
+      <div class="hero-cta"><a href="#buy" class="btn btn-primary">Start Buying →</a><a href="#how" class="btn">How Peer Works</a></div>
+    </div>
+    <section class="blk"><div class="kicker">BUY &amp; SELL CRYPTO USING EVERYDAY PLATFORMS</div><h2 class="sec">Your apps. Your tokens.</h2>
+      <div class="wall" id="apps-wall"></div>
+    </section>
+    <section class="blk" style="padding-top:0"><div class="kicker">HOW PEER WORKS</div><h2 class="sec">Verify payment, not identity.</h2>
+      <p class="lead">A direct peer-to-peer marketplace. Your payment is verified privately, revealing only what is needed to settle the trade.</p>
+      <div class="feats" id="feats"></div>
+      <div class="banner"><h3>VERIFY PAYMENT, NOT IDENTITY</h3><p>Peer never holds, controls, or transmits user funds. Crypto sits in an onchain smart contract until the payment is verified, and fiat moves directly between buyer and seller.</p></div>
+    </section>
+  </section>
+
+  <!-- BUY -->
+  <section id="v-buy" class="view hidden">
+    <div class="page-head"><div><h2>Buy USDC</h2><p>Pick an offer, pay the seller on your payment app, receive USDC on Base from escrow.</p></div>
+      <span class="pill"><span class="live-dot"></span> 8 sellers online</span></div>
+    <div class="market">
+      <div class="panel">
+        <div class="ptop"><div class="ptitle">Live Offers</div><div class="tabs"><button class="on" data-side="buy">Buy USDC</button><button data-side="sell">Sell USDC</button></div></div>
+        <div class="filters" id="filters">
+          <button class="fchip on" data-app="all">All apps</button><button class="fchip" data-app="Venmo">Venmo</button>
+          <button class="fchip" data-app="PayPal">PayPal</button><button class="fchip" data-app="Revolut">Revolut</button>
+          <button class="fchip" data-app="Wise">Wise</button><button class="fchip" data-app="Cash App">Cash App</button><button class="fchip" data-app="Alipay">Alipay</button>
+        </div>
+        <table><thead><tr><th>Seller</th><th>Payment</th><th>Rate</th><th>Limit</th><th>Available</th><th>Trades</th><th></th></tr></thead><tbody id="offers"></tbody></table>
+      </div>
+      <div>
+        <div class="panel activity"><div class="ptop"><div class="ptitle">Recent Activity</div><span class="pill"><span class="live-dot"></span> Live</span></div><div class="act-list" id="actlist"></div></div>
+        <div class="panel" style="margin-top:16px"><div class="ptop"><div class="ptitle">Quick Quote</div><span class="muted" style="font-size:11px;font-weight:700">USD → USDC</span></div>
+          <div class="quote"><div class="qrow"><span>You pay</span><b>USD</b></div>
+            <div class="qin"><input id="qamt" type="number" value="500" min="10" /><span>USD</span></div>
+            <div class="qrow"><span>You receive</span><b>USDC · Base</b></div>
+            <div class="qout"><div class="lab">Estimated receive</div><div class="val num" id="qres">493.25 USDC</div></div>
+            <button class="btn btn-primary" style="width:100%" id="qbuy">Take Best Offer</button>
+            <div class="qnote">Escrow locks the seller's USDC onchain when an order opens. The quote shows the exact fee before you confirm.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELL -->
+  <section id="v-sell" class="view hidden">
+    <div class="page-head"><div><h2>Sell USDC</h2><p>Create a deposit, set your rate and payment apps, and get paid directly to your account.</p></div></div>
+    <div class="market">
+      <div class="panel"><div class="ptop"><div class="ptitle">Create a Sell Offer</div><span class="pill">Step 1 of 2 · Deposit &amp; rate</span></div>
+        <div class="form-grid">
+          <div class="field"><label>USDC amount to deposit</label><input id="sell-amt" type="number" value="1000" min="10" /></div>
+          <div class="field"><label>Rate (USD per USDC)</label><input id="sell-rate" type="number" step="0.001" value="1.010" /></div>
+          <div class="field full"><label>Payment apps you accept</label><div class="tagrow" id="sell-apps"></div></div>
+          <div class="field"><label>Order limit (min – max USD)</label><input id="sell-limit" value="50 – 2000" /></div>
+          <div class="field"><label>Receiving account handle</label><input id="sell-handle" placeholder="e.g. @yourhandle on Venmo" /></div>
+          <div class="field full"><label class="hint">USDC you deposit moves into the escrow contract on Base and stays reserved by any open order until it completes, is cancelled, or expires.</label></div>
+          <div class="field full"><button class="btn btn-primary" id="sell-create" style="padding:12px 20px">Create Deposit &amp; Listing</button></div>
+        </div>
+      </div>
+      <div class="panel"><div class="ptop"><div class="ptitle">Your Listings</div><span class="pill" id="listing-count">2 active</span></div>
+        <div id="my-listings"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORDERS -->
+  <section id="v-orders" class="view hidden">
+    <div class="page-head"><div><h2>Orders</h2><p>Track every order through the five protocol states, from escrow lock to settlement.</p></div>
+      <span class="pill"><span class="live-dot"></span> 1 active</span></div>
+    <div class="panel"><div class="ptop"><div class="ptitle">Order History</div><div class="tabs"><button class="on" data-of="all">All</button><button data-of="active">Active</button><button data-of="settled">Settled</button></div></div>
+      <table><thead><tr><th>Order</th><th>Counterparty</th><th>Amount</th><th>App</th><th>State</th><th></th></tr></thead><tbody id="orders-body"></tbody></table>
+    </div>
+  </section>
+
+  <!-- EARN -->
+  <section id="v-earn" class="view hidden">
+    <div class="page-head"><div><h2>Earn</h2><p>Supply USDC liquidity as a seller and earn the spread you set.</p></div></div>
+    <div class="market">
+      <div class="panel"><div class="ptop"><div class="ptitle">Liquidity Overview</div><span class="pill">Base · USDC</span></div>
+        <div class="quote">
+          <div class="qrow"><span>Total liquidity supplied</span><b class="num">$428,500 USDC</b></div>
+          <div class="qrow"><span>Average spread earned</span><b class="accent num">1.4%</b></div>
+          <div class="qrow"><span>Active seller deposits</span><b class="num">186</b></div>
+          <div class="qrow"><span>24h settled volume</span><b class="num">$1,842,610</b></div>
+          <div class="qout" style="margin-top:16px"><div class="lab">Est. monthly earnings at 1.4% spread</div><div class="val num">+$5,990</div></div>
+          <button class="btn btn-primary" style="width:100%" id="earn-supply">Supply USDC Liquidity</button>
+          <div class="qnote">You control your rate and can withdraw available USDC at any time. USDC reserved by an open order stays locked until that order completes or is cancelled.</div>
+        </div>
+      </div>
+      <div class="panel activity"><div class="ptop"><div class="ptitle">Top Sellers</div><span class="pill">By volume</span></div>
+        <div class="act-list" id="top-sellers"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="v-how" class="view hidden">
+    <div class="page-head"><div><h2>How a trade works</h2><p>Every trade has a seller who holds USDC and a buyer who holds money in a payment app. Peer connects them.</p></div></div>
+    <div class="steps2">
+      <div class="scol"><h3><span class="dot"></span> The buyer side</h3><ol>
+        <li>Sign in with a wallet, or with email, Google, or X.</li>
+        <li>Enter an amount, pick a payment app, and choose an offer. Review the seller's rate and fees in the quote.</li>
+        <li><b>Start the order.</b> This locks the seller's USDC in escrow until the order completes, is cancelled, or expires.</li>
+        <li>Pay the seller the exact amount from your own account, then select <b>"I have completed payment"</b>.</li>
+        <li>If your order asks you to verify the payment, use the method it shows. Verification lets the order settle; check your order for payout status.</li>
+      </ol></div>
+      <div class="scol"><h3><span class="dot"></span> The seller side</h3><ol>
+        <li>Enter the USDC amount, choose the payment apps and currencies you accept, and add the account where buyers pay you.</li>
+        <li><b>Set your rate:</b> follow the market with a premium or discount, or enter a fixed rate.</li>
+        <li>Connect Seller Autopilot if the app asks.</li>
+        <li><b>Create the deposit.</b> This moves your USDC into the escrow contract on Base.</li>
+        <li>When a buyer takes your offer, they pay you on the payment app. Once the payment is verified, the order settles from escrow.</li>
+        <li>Withdraw available USDC at any time, or add more where the listing allows it.</li>
+      </ol></div>
+    </div>
+    <section class="blk"><div class="kicker">HOW PEER DIFFERS FROM A CENTRALIZED EXCHANGE</div><h2 class="sec">Not an exchange.</h2>
+      <div class="cmp">
+        <div class="cmp-row cmp-head"><div class="k"></div><div class="p">Peer</div><div class="c">Centralized exchange</div></div>
+        <div class="cmp-row"><div class="k">Custody</div><div class="p">Seller's USDC sits in an escrow contract on Base until settlement</div><div class="c">You fund an account the exchange controls</div></div>
+        <div class="cmp-row"><div class="k">Payment route</div><div class="p">You pay another person directly on a payment app</div><div class="c">Deposit and withdraw within the exchange</div></div>
+        <div class="cmp-row"><div class="k">Pricing</div><div class="p">Sellers set their own rates, competing quotes shown side by side</div><div class="c">Exchange sets the price</div></div>
+        <div class="cmp-row"><div class="k">Verification</div><div class="p">Checks amount, currency, recipient and time — not your identity</div><div class="c">Account-level KYC</div></div>
+        <div class="cmp-row"><div class="k">Role</div><div class="p">Marketplace and payment protocol, not a custodian</div><div class="c">Exchange, broker and custodian</div></div>
+      </div>
+      <div class="banner" style="margin-top:24px"><h3>Peer was previously ZKP2P</h3><p>ZKP2P rebranded to Peer. ZKP2P is still the name of the open protocol underneath, and anyone can build on it or integrate it. Built on Base by P2P Labs Inc.</p></div>
+    </section>
+  </section>
+
+  <!-- FAQ -->
+  <section id="v-faq" class="view hidden">
+    <div class="page-head"><div><h2>FAQ</h2><p>Common questions about trading on Peer.</p></div></div>
+    <div class="faq" id="faq-list"></div>
+  </section>
+</div>
+
+<footer><div class="wrap frow"><span>peer · Verify payment, not identity</span><span>Buy &amp; Sell USDC · Powered by onchain escrow on Base</span></div></footer>
+
+<div class="mask hidden" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+(function(){
+  var APPS={Venmo:{c:'#3D95CE',s:'V'},PayPal:{c:'#003087',s:'P'},Revolut:{c:'#191C1F',s:'R'},Wise:{c:'#9FE870',s:'W'},'Cash App':{c:'#00D632',s:'$'},Alipay:{c:'#1677FF',s:'A'}};
+  var OFFERS=[
+    {id:1,seller:'0x7a3F…9D2e',app:'Venmo',rate:0.987,min:50,max:2500,avail:1840,trades:412},
+    {id:2,seller:'0x4cB1…8E20',app:'PayPal',rate:0.982,min:100,max:5000,avail:3210,trades:688},
+    {id:3,seller:'0x91dE…3A77',app:'Revolut',rate:0.991,min:25,max:1500,avail:960,trades:231},
+    {id:4,seller:'0x2F60…C418',app:'Wise',rate:0.989,min:100,max:8000,avail:5420,trades:905},
+    {id:5,seller:'0x8A12…7b3C',app:'Cash App',rate:0.984,min:20,max:1200,avail:710,trades:176},
+    {id:6,seller:'0xD3e9…F520',app:'Alipay',rate:0.993,min:200,max:6000,avail:2880,trades:534},
+    {id:7,seller:'0x5bC4…11a8',app:'Venmo',rate:0.986,min:50,max:3000,avail:1490,trades:349},
+    {id:8,seller:'0xE770…92Fd',app:'Revolut',rate:0.990,min:50,max:2000,avail:1130,trades:287}
+  ];
+  var ACT=[['bought','1,250 USDC','Venmo','14s ago'],['sold','800 USDC','Revolut','38s ago'],['bought','340 USDC','PayPal','1m ago'],['bought','2,100 USDC','Wise','2m ago'],['sold','560 USDC','Cash App','3m ago'],['bought','975 USDC','Alipay','4m ago'],['bought','420 USDC','Venmo','5m ago']];
+  var STATES=['Awaiting buyer','Matched','Delivering','Delivered','Returned'];
+  var ORDERS=[
+    {id:'PR-48291',who:'0x4cB1…8E20',amt:'500 USDC',app:'PayPal',state:2,side:'buy'},
+    {id:'PR-48240',who:'0x2F60…C418',amt:'1,200 USDC',app:'Wise',state:3,side:'sell'},
+    {id:'PR-48198',who:'0x7a3F…9D2e',amt:'250 USDC',app:'Venmo',state:3,side:'buy'},
+    {id:'PR-48112',who:'0xD3e9…F520',amt:'980 USDC',app:'Alipay',state:4,side:'sell'}
+  ];
+  var LISTINGS=[
+    {amt:'1,500 USDC',rate:'1.012',apps:'Venmo · PayPal',limit:'$50 – $2,000',status:'Active'},
+    {amt:'3,200 USDC',rate:'1.008',apps:'Wise · Revolut',limit:'$100 – $5,000',status:'Active'}
+  ];
+  var FAQ=[
+    ['What is Peer?','Peer is a peer-to-peer marketplace and payment protocol. You buy crypto directly from other people and pay them with apps like Venmo, PayPal, Revolut, and Cash App, or sell your crypto and receive fiat straight into your own account. There is no middleman on either side of the trade.'],
+    ['How does buying crypto work?','Pick an offer, then pay the seller directly on the payment app you chose. Starting the order locks the seller\'s USDC in an onchain smart contract, so it cannot move while you pay. Verifying your payment lets the order settle, and your order shows the payout status.'],
+    ['How does selling crypto work?','Deposit USDC into an onchain smart contract, choose the payment apps and currencies you accept, and set your rate. When a buyer takes your offer, they send fiat straight to your account. Once their payment is verified, the USDC is released to the buyer and you keep the fiat plus the spread you set.'],
+    ['Which payment apps can I use?','Venmo, Cash App, Zelle, Chime, X Money, PayPal, Revolut, Wise, Monzo, Alipay, and Amazon Pay UPI. Availability differs by surface, so trust the options shown in the app for the flow you are using. Together they cover 30+ currencies.'],
+    ['Is my payment data private?','Yes. Your payment is verified privately: your credentials and account history never leave your device unencrypted, and nothing sensitive is published onchain. Only the amount, recipient, and timestamp are shared.'],
+    ['Who holds my funds during a trade?','No company does. Crypto sits in an onchain smart contract until the payment is verified, and fiat moves directly between buyer and seller on the payment app they chose. Peer never holds, controls, or transmits user funds.'],
+    ['What are the fees?','The quote shows the exact fee before you confirm an order.'],
+    ['What is Peer vs ZKP2P?','ZKP2P rebranded to Peer. ZKP2P is still the name of the open protocol underneath, and anyone can build on it or integrate it.']
+  ];
+  var side='buy',filter='all',orderFilter='all',sellApps=['Venmo','PayPal'];
+
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+  function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._timer);t._timer=setTimeout(function(){t.classList.add('hidden')},2600)}
+  function appIcon(name){var a=APPS[name]||{c:'#6b7280',s:name[0]};return '<span class="aico" style="background:'+a.c+'">'+a.s+'</span>'}
+
+  /* static sections */
+  document.getElementById('apps-wall').innerHTML=[
+    ['V','Venmo','USD','#3D95CE'],['P','PayPal','7 currencies','#003087'],['R','Revolut','24 currencies','#191C1F'],
+    ['W','Wise','31 currencies','#9FE870'],['$','Cash App','USD','#00D632'],['Z','Zelle','USD','#6D1ED4'],
+    ['A','Alipay','CNY','#1677FF'],['U','UPI','INR','#5F259F'],
+    ['◎','USDC','USD Coin','#2775CA'],['Ξ','ETH','Ethereum','#627EEA'],['◎','SOL','Solana','#9945FF'],['₿','BTC','Bitcoin','#F7931A']
+  ].map(function(x){return '<div class="wcell"><span class="aico" style="width:34px;height:34px;border-radius:9px;font-size:14px;background:'+x[3]+'">'+x[0]+'</span><div>'+x[1]+'<small>'+x[2]+'</small></div></div>'}).join('');
+  document.getElementById('feats').innerHTML=[
+    ['01 / FAST','Instant, direct','Send your fiat payment on the app you chose and get your crypto. No waiting for approvals.'],
+    ['02 / LOW FEES','Market-priced','Skip the middlemen. Every transaction is direct, transparent, and priced by the market.'],
+    ['03 / SECURE','Onchain escrow','Smart contracts hold crypto while a buyer-generated cryptographic proof verifies payment, so neither party has to trust the other.']
+  ].map(function(x){return '<div class="feat"><div class="fn">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>'}).join('');
+  document.getElementById('faq-list').innerHTML=FAQ.map(function(x,i){return '<details class="q" '+(i===0?'open':'')+'><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>'}).join('');
+  document.getElementById('top-sellers').innerHTML=[412,688,905,534,349,231].map(function(n,i){
+    var s=['0x4cB1…8E20','0x2F60…C418','0x7a3F…9D2e','0xD3e9…F520','0x5bC4…11a8','0x91dE…3A77'][i];
+    return '<div class="act"><span class="ic">★</span><div class="tx"><b>'+s+'</b><div class="t">'+n+' trades · 99.4% settled</div></div></div>';
+  }).join('');
+
+  /* offers */
+  function renderOffers(){
+    var rows=OFFERS.filter(function(o){return filter==='all'||o.app===filter});
+    document.getElementById('offers').innerHTML=rows.map(function(o){
+      return '<tr><td><div class="seller"><span class="avatar" style="background:hsl('+(o.id*47%360)+' 70% 62%)">'+o.id+'</span>'+o.seller+'</div></td>'+
+        '<td><span class="app">'+appIcon(o.app)+o.app+'</span></td>'+
+        '<td class="rate num">$'+o.rate.toFixed(3)+'</td>'+
+        '<td class="num muted">$'+o.min+'–'+o.max.toLocaleString()+'</td>'+
+        '<td class="num">$'+o.avail.toLocaleString()+'</td>'+
+        '<td class="trades num">'+o.trades+'</td>'+
+        '<td><button class="mini-btn" data-id="'+o.id+'">'+(side==='buy'?'Buy':'Sell')+'</button></td></tr>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.mini-btn'),function(b){b.onclick=function(){openWizard(Number(b.dataset.id))}});
+  }
+  function renderAct(){
+    document.getElementById('actlist').innerHTML=ACT.map(function(x,i){
+      return '<div class="act '+(i===0?'act-enter':'')+'"><span class="ic">⇄</span><div class="tx"><b>0x'+(1000+i*137).toString(16).toUpperCase()+'…'+(9000+i*53).toString(16).toUpperCase().slice(-4)+'</b> '+x[0]+' <b>'+x[1]+'</b> via '+x[2]+'<div class="t">'+x[3]+'</div></div></div>';
+    }).join('');
+  }
+  function quote(){var v=parseFloat(document.getElementById('qamt').value)||0;document.getElementById('qres').textContent=(v*0.9865).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' USDC'}
+
+  /* sell apps tags */
+  function renderSellApps(){
+    document.getElementById('sell-apps').innerHTML=Object.keys(APPS).map(function(a){
+      return '<button class="tag '+(sellApps.indexOf(a)>=0?'on':'')+'" data-a="'+esc(a)+'">'+esc(a)+'</button>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#sell-apps .tag'),function(b){
+      b.onclick=function(){var a=b.dataset.a;var i=sellApps.indexOf(a);if(i>=0)sellApps.splice(i,1);else sellApps.push(a);renderSellApps()};
+    });
+  }
+  function renderListings(){
+    document.getElementById('listing-count').textContent=LISTINGS.length+' active';
+    document.getElementById('my-listings').innerHTML=LISTINGS.map(function(l){
+      return '<div class="act"><span class="ic">◈</span><div class="tx"><b>'+l.amt+'</b> @ '+l.rate+' USD/USDC<div class="t">'+l.apps+' · '+l.limit+' · <span class="accent">'+l.status+'</span></div></div></div>';
+    }).join('');
+  }
+  /* orders */
+  function renderOrders(){
+    var rows=ORDERS.filter(function(o){return orderFilter==='all'||(orderFilter==='active'?o.state<3:o.state>=3)});
+    document.getElementById('orders-body').innerHTML=rows.map(function(o,idx){
+      var real=ORDERS.indexOf(o);
+      var st=STATES[o.state];
+      return '<tr><td class="num"><b>'+o.id+'</b></td><td>'+o.who+'</td><td class="num"><b>'+o.amt+'</b></td>'+
+        '<td><span class="app">'+appIcon(o.app)+o.app+'</span></td>'+
+        '<td><span class="pill" style="'+(o.state>=3?'color:var(--up)':'')+'">'+(o.state>=3?'● ':'◐ ')+st+'</span></td>'+
+        '<td><button class="mini-btn" data-oi="'+real+'">Details</button></td></tr>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-oi]'),function(b){b.onclick=function(){openOrderDetail(Number(b.dataset.oi))}});
+  }
+
+  /* wizard: Buy/Sell full flow, only real fiat payment excluded */
+  var wiz={offer:null,step:0,amount:500};
+  function openWizard(id){
+    wiz.offer=OFFERS.find(function(x){return x.id===id})||OFFERS[0];
+    wiz.amount=parseFloat(document.getElementById('qamt').value)||500;
+    wiz.step=0;renderWiz();
+    document.getElementById('mask').classList.remove('hidden');
+  }
+  function renderWiz(){
+    var o=wiz.offer,usd=wiz.amount,out=(usd*o.rate).toFixed(2);
+    var M=document.getElementById('modal');
+    var bar='<div class="wiz-bar">'+[0,1,2,3,4].map(function(i){return '<i class="'+(i<=wiz.step?'on':'')+'"></i>'}).join('')+'</div>';
+    var body='',foot='';
+    if(wiz.step===0){
+      body='<h3>Review your quote</h3><div class="msub">'+side.toUpperCase()+' USDC · '+o.app+' · seller '+o.seller+'</div>'+bar+
+        '<div class="kv"><div><span>Amount (USD)</span><b class="num">$'+usd.toLocaleString()+'</b></div>'+
+        '<div><span>Rate</span><b class="num">$'+o.rate.toFixed(3)+' / USDC</b></div>'+
+        '<div><span>You receive</span><b class="num hi">'+out+' USDC</b></div>'+
+        '<div><span>Payment app</span><b>'+o.app+'</b></div>'+
+        '<div><span>Settlement</span><b>Base · onchain escrow</b></div></div>'+
+        '<div class="qnote">Starting the order locks the seller\'s USDC in the escrow contract until the order completes, is cancelled, or expires.</div>';
+      foot='<button class="btn" id="w-close">Cancel</button><button class="btn btn-primary" id="w-next">Start Order →</button>';
+    } else if(wiz.step===1){
+      body='<h3>Order opened · escrow locked</h3><div class="msub">The seller\'s USDC is reserved for you.</div>'+bar+
+        '<div class="paybox"><div>Pay the seller on <b>'+o.app+'</b></div>'+
+        '<div class="big num">$'+usd.toLocaleString()+' USD</div>'+
+        '<div class="muted">Recipient: '+o.seller+' · Reference: PR-'+ (48290+o.id) +'</div></div>'+
+        '<div class="qnote">Send the exact amount on your payment app, then confirm below once the transfer is sent.</div>';
+      foot='<button class="btn" id="w-close">Close</button><button class="btn btn-primary" id="w-next">I have completed payment →</button>';
+    } else if(wiz.step===2){
+      body='<h3>Verify payment</h3><div class="msub">Checking the payment against the order: amount, currency, recipient and time.</div>'+bar+
+        '<div class="steps"><div class="step done"><span class="sn">✓</span>Payment marked complete</div>'+
+        '<div class="step active"><span class="sn">2</span>Private payment verification</div>'+
+        '<div class="step"><span class="sn">3</span>Escrow release on Base</div></div>'+
+        '<div class="qnote">Only the amount, recipient, and timestamp are used to verify the trade. Your name, account details, and balances are not published onchain.</div>';
+      foot='<button class="btn btn-primary" id="w-next">Continue →</button>';
+    } else if(wiz.step===3){
+      body='<h3>Order settling</h3><div class="msub">Verification passed — escrow is releasing USDC.</div>'+bar+
+        '<div class="kv"><div><span>Delivered</span><b class="num hi">'+out+' USDC</b></div>'+
+        '<div><span>Network</span><b>Base</b></div><div><span>Payout status</span><b>Available in wallet</b></div></div>';
+      foot='<button class="btn btn-primary" id="w-next">View Order →</button>';
+    } else {
+      body='<h3>Order settled</h3><div class="msub">PR-'+(48290+o.id)+' · '+side==='buy'?'Buy':'Sell'+' '+out+' USDC</div>'+bar+
+        '<div class="steps">'+STATES.map(function(s,i){return '<div class="step done"><span class="sn">✓</span>'+s+'</div>'}).join('')+'</div>';
+      foot='<button class="btn btn-primary" id="w-close">Done</button>';
+    }
+    M.innerHTML=body+'<div class="mfoot">'+foot+'</div>';
+    document.getElementById('w-close').onclick=function(){document.getElementById('mask').classList.add('hidden')};
+    var nx=document.getElementById('w-next');
+    if(nx)nx.onclick=function(){if(wiz.step<4){wiz.step++;renderWiz();if(wiz.step===4){var n=parseInt(document.getElementById('s-trades').textContent.replace(/,/g,''))||24680;document.getElementById('s-trades').textContent=(n+1).toLocaleString();toast('Order settled')}}else document.getElementById('mask').classList.add('hidden')};
+  }
+  function openOrderDetail(i){
+    var o=ORDERS[i];
+    var M=document.getElementById('modal');
+    M.innerHTML='<h3>Order '+o.id+'</h3><div class="msub">'+o.side.toUpperCase()+' · '+o.amt+' · '+o.app+' · '+o.who+'</div>'+
+      '<div class="steps">'+STATES.map(function(s,k){
+        var cls=k<o.state?'done':(k===o.state?'active':'');
+        return '<div class="step '+cls+'"><span class="sn">'+(k<o.state?'✓':(k+1))+'</span>'+s+'</div>';
+      }).join('')+'</div>'+
+      '<div class="qnote">Escrow on Base holds the USDC until payment is verified. Order states: '+STATES.join(' → ')+'.</div>'+
+      '<div class="mfoot"><button class="btn" id="od-close">Close</button>'+(o.state<3?'<button class="btn btn-primary" id="od-next">Advance State →</button>':'')+'</div>';
+    document.getElementById('od-close').onclick=function(){document.getElementById('mask').classList.add('hidden')};
+    var nx=document.getElementById('od-next');
+    if(nx)nx.onclick=function(){o.state++;renderOrders();openOrderDetail(i);toast('State: '+STATES[o.state])};
+  }
+
+  /* views / routing */
+  function route(){
+    var v=(location.hash||'#home').slice(1);
+    if(!['home','buy','sell','orders','earn','how','faq'].includes(v))v='home';
+    Array.prototype.forEach.call(document.querySelectorAll('.view'),function(el){el.classList.toggle('hidden',el.id!=='v-'+v)});
+    Array.prototype.forEach.call(document.querySelectorAll('#nav a'),function(a){a.classList.toggle('on',a.dataset.v===v)});
+    document.getElementById('stats').classList.toggle('hidden',v==='home');
+    window.scrollTo(0,0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#nav a'),function(a){a.onclick=function(e){e.preventDefault();location.hash='#'+a.dataset.v}});
+  window.addEventListener('hashchange',route);
+
+  /* theme */
+  var cur=localStorage.getItem('peer-theme')||'dark';
+  function apply(t){var real=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;
+    document.documentElement.setAttribute('data-theme',real);
+    Array.prototype.forEach.call(document.querySelectorAll('.ts button'),function(b){b.classList.toggle('on',b.dataset.t===t)})}
+  apply(cur);
+  Array.prototype.forEach.call(document.querySelectorAll('.ts button'),function(b){b.onclick=function(){cur=b.dataset.t;localStorage.setItem('peer-theme',cur);apply(cur)}});
+
+  /* events */
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs [data-side]'),function(b){b.onclick=function(){side=b.dataset.side;Array.prototype.forEach.call(document.querySelectorAll('.tabs [data-side]'),function(x){x.classList.toggle('on',x===b)});renderOffers()}});
+  Array.prototype.forEach.call(document.querySelectorAll('.fchip'),function(b){b.onclick=function(){filter=b.dataset.app;Array.prototype.forEach.call(document.querySelectorAll('.fchip'),function(x){x.classList.toggle('on',x===b)});renderOffers()}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-of]'),function(b){b.onclick=function(){orderFilter=b.dataset.of;Array.prototype.forEach.call(document.querySelectorAll('[data-of]'),function(x){x.classList.toggle('on',x===b)});renderOrders()}});
+  document.getElementById('connect').onclick=function(){toast('Wallet connected')};
+  document.getElementById('qamt').oninput=quote;
+  document.getElementById('qbuy').onclick=function(){openWizard(1)};
+  document.getElementById('sell-create').onclick=function(){
+    var amt=document.getElementById('sell-amt').value||'1000',rate=document.getElementById('sell-rate').value||'1.010';
+    LISTINGS.unshift({amt:amt+' USDC',rate:rate,apps:sellApps.join(' · ')||'Venmo',limit:document.getElementById('sell-limit').value,status:'Active'});
+    var n=parseInt(document.getElementById('s-offers').textContent.replace(/,/g,''))||312;
+    document.getElementById('s-offers').textContent=(n+1).toLocaleString();
+    renderListings();toast('Deposit created · listing live');
+  };
+  document.getElementById('earn-supply').onclick=function(){location.hash='#sell';toast('Create a deposit to start earning spread')};
+  document.getElementById('mask').onclick=function(e){if(e.target.id==='mask')this.classList.add('hidden')};
+
+  renderOffers();renderAct();quote();renderSellApps();renderListings();renderOrders();route();
+  setInterval(function(){var last=ACT.shift();ACT.push(last);renderAct()},5500);
+})();
+</script>
+</body>
+</html>
